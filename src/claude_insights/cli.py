@@ -445,23 +445,37 @@ _HTML_HEAD = r"""<!DOCTYPE html>
 <title>Claude Insights</title>
 <style>
   :root {
-    --bg:#0f1115; --panel:#171a21; --panel2:#1e222b; --border:#2a2f3a;
-    --text:#e6e9ef; --muted:#8b93a3; --accent:#d97757; --user:#5b8def; --assistant:#d97757;
-    --green:#4caf7d; --blue:#5b8def;
+    --bg:#14110D; --panel:#1C1813; --panel2:#251F18; --border:#33291E;
+    --text:#ECE5D8; --muted:#9C9182; --accent:#d97757; --user:#6E97D6; --assistant:#d97757;
+    --green:#5FB389; --blue:#6E97D6;
+    --topbar:50px;
+    --mono:ui-monospace,"SF Mono","JetBrains Mono","Cascadia Code",Menlo,Consolas,monospace;
+    --accent-soft:rgba(217,119,87,.14);
   }
   * { box-sizing:border-box; }
-  body { margin:0; font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-         background:var(--bg); color:var(--text); height:100vh; overflow:hidden; }
+  body { margin:0; font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;
+         background:var(--bg); color:var(--text); height:100vh; overflow:hidden;
+         -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility; }
 
-  /* Tab bar */
-  .tabbar { display:flex; gap:0; border-bottom:1px solid var(--border);
-            background:var(--panel); padding:0 20px; }
-  .tabbar button { background:none; border:none; border-bottom:3px solid transparent;
-    color:var(--muted); cursor:pointer; font:14px/1 inherit; padding:14px 20px;
+  /* Top bar — wordmark + tabs */
+  .tabbar { display:flex; align-items:center; gap:0; height:var(--topbar);
+            border-bottom:1px solid var(--border); background:var(--panel);
+            padding:0 20px; box-shadow:0 1px 0 rgba(0,0,0,.3); }
+  .brand { display:flex; align-items:baseline; gap:7px; font-size:15px; font-weight:600;
+           letter-spacing:.2px; color:var(--text); }
+  .brand em { font-style:normal; color:var(--muted); font-weight:500; }
+  .brand .mark { color:var(--accent); font-size:12px; transform:translateY(-1px); }
+  .tabs { display:flex; margin-left:auto; height:100%; }
+  .tabbar button { background:none; border:none; border-bottom:2px solid transparent;
+    color:var(--muted); cursor:pointer; font:13px/1 inherit; letter-spacing:.3px; padding:0 16px;
+    height:100%; display:inline-flex; align-items:center;
     transition:color .15s,border-color .15s; }
   .tabbar button.active { color:var(--text); border-bottom-color:var(--accent); }
   .tabbar button:hover:not(.active) { color:var(--text); }
-  .tabpanel { display:none; height:calc(100vh - 46px); overflow:hidden; }
+  .localtag { margin-left:18px; font:11px/1 var(--mono); color:var(--muted);
+              border:1px solid var(--border); border-radius:999px; padding:5px 10px; letter-spacing:.3px; }
+  .localtag::before { content:"\25CF"; color:var(--green); margin-right:5px; font-size:8px; vertical-align:middle; }
+  .tabpanel { display:none; height:calc(100vh - var(--topbar)); overflow:hidden; }
   .tabpanel.active { display:flex; }
 
   /* History tab — sidebar + main */
@@ -471,8 +485,8 @@ _HTML_HEAD = r"""<!DOCTYPE html>
   .sidebar { border-right:1px solid var(--border); background:var(--panel);
              display:flex; flex-direction:column; min-height:0; }
   .sidebar header { padding:14px 16px; border-bottom:1px solid var(--border); }
-  .sidebar h1 { margin:0 0 2px; font-size:15px; }
-  .sidebar .meta { color:var(--muted); font-size:12px; }
+  .sidebar h1 { margin:0 0 4px; font-size:14px; font-weight:600; letter-spacing:.2px; }
+  .sidebar .meta { color:var(--muted); font:11px/1.4 var(--mono); }
   .controls { padding:10px 12px; border-bottom:1px solid var(--border);
               display:flex; flex-direction:column; gap:8px; }
   .row { display:flex; gap:8px; }
@@ -480,8 +494,9 @@ _HTML_HEAD = r"""<!DOCTYPE html>
         border:1px solid var(--border); background:var(--panel2); color:var(--text); font-size:13px; }
   .toggle { display:flex; align-items:center; gap:6px; color:var(--muted); font-size:12px; cursor:pointer; }
   .btn { padding:6px 10px; border-radius:7px; border:1px solid var(--border); background:var(--panel2);
-         color:var(--text); font-size:12px; cursor:pointer; white-space:nowrap; }
-  .btn:hover { border-color:var(--accent); color:var(--accent); }
+         color:var(--text); font-size:12px; cursor:pointer; white-space:nowrap;
+         transition:border-color .15s,color .15s,background .15s; }
+  .btn:hover { border-color:var(--accent); color:var(--accent); background:var(--accent-soft); }
   .exportbar { display:flex; gap:6px; flex-wrap:wrap; }
   .exportbar .lbl { color:var(--muted); font-size:11px; width:100%; margin-bottom:-2px; }
 
@@ -493,7 +508,7 @@ _HTML_HEAD = r"""<!DOCTYPE html>
   .item .t { font-weight:600; font-size:13px; margin-bottom:3px; padding-right:24px;
              overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .item .proj { color:var(--muted); font-size:11px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .item .s { color:var(--muted); font-size:11px; display:flex; gap:8px; margin-top:2px; }
+  .item .s { color:var(--muted); font:11px/1.3 var(--mono); display:flex; gap:10px; margin-top:3px; }
   .item .qexp { position:absolute; top:8px; right:8px; opacity:0; padding:2px 7px; font-size:13px; line-height:1; }
   .item:hover .qexp { opacity:1; }
 
@@ -503,7 +518,7 @@ _HTML_HEAD = r"""<!DOCTYPE html>
   .convhead h2 { margin:0 0 6px; font-size:18px; }
   .convhead .path { color:var(--muted); font-size:12px; font-family:ui-monospace,monospace; word-break:break-all; }
   .stats { display:flex; gap:18px; margin:10px 0; color:var(--muted); font-size:12px; }
-  .stats b { color:var(--text); }
+  .stats b { color:var(--text); font-family:var(--mono); }
   .exprow { display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-top:4px; }
   .exprow .lbl { color:var(--muted); font-size:11px; margin-right:2px; }
 
@@ -525,15 +540,31 @@ _HTML_HEAD = r"""<!DOCTYPE html>
            color:#000; padding:8px 16px; border-radius:8px; font-size:13px; font-weight:600;
            opacity:0; transition:opacity .2s; pointer-events:none; }
   .toast.show { opacity:1; }
-  .privacy { padding:8px 16px; border-top:1px solid var(--border); color:var(--muted); font-size:10.5px; }
+  .privacy { padding:9px 16px; border-top:1px solid var(--border); color:var(--muted); font:10.5px/1.5 var(--mono); }
+
+  /* polish */
+  ::selection { background:var(--accent-soft); }
+  *::-webkit-scrollbar { width:10px; height:10px; }
+  *::-webkit-scrollbar-thumb { background:var(--border); border-radius:6px; border:2px solid var(--panel); }
+  *::-webkit-scrollbar-thumb:hover { background:#4A3B2B; }
+  * { scrollbar-width:thin; scrollbar-color:var(--border) transparent; }
+  input[type=search]:focus, select:focus { outline:none; border-color:var(--accent);
+    box-shadow:0 0 0 3px var(--accent-soft); }
+  input[type=search]::placeholder { color:var(--muted); }
+  .btn:focus-visible, .tabbar button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  @media (prefers-reduced-motion: reduce) { * { transition:none !important; animation:none !important; } }
 </style>
 </head>
 <body>
-<div class="tabbar">
-  <button class="active" onclick="switchTab('history',this)">History</button>
-  <button onclick="switchTab('analytics',this)">Analytics</button>
-  <button onclick="switchTab('productivity',this)">Productivity</button>
-</div>
+<header class="tabbar">
+  <div class="brand"><span class="mark">&#9670;</span> claude <em>insights</em></div>
+  <nav class="tabs">
+    <button class="active" onclick="switchTab('history',this)">History</button>
+    <button onclick="switchTab('analytics',this)">Analytics</button>
+    <button onclick="switchTab('productivity',this)">Productivity</button>
+  </nav>
+  <span class="localtag">local-only</span>
+</header>
 """
 
 _HTML_TAB_SHELL_OPEN  = '<div id="tab-{id}" class="tabpanel{active}">'
@@ -921,10 +952,11 @@ def _build_analytics_tab(analytics: dict, sessions: list) -> str:
 
     def card(label, value):
         return (f'<div style="background:var(--panel);border:1px solid var(--border);'
-                f'border-radius:10px;padding:16px 20px;min-width:160px">'
-                f'<div style="color:var(--muted);font-size:11px;text-transform:uppercase;'
-                f'letter-spacing:.5px">{label}</div>'
-                f'<div style="font-size:22px;font-weight:700;margin-top:4px">{value}</div></div>')
+                f'border-radius:14px;padding:18px 22px;min-width:150px;flex:1">'
+                f'<div style="color:var(--muted);font-size:10.5px;text-transform:uppercase;'
+                f'letter-spacing:1px;font-weight:600">{label}</div>'
+                f'<div style="font-size:27px;font-weight:600;margin-top:8px;'
+                f'font-family:var(--mono);letter-spacing:-.5px">{value}</div></div>')
 
     cards = "".join([
         card("Sessions", f"{a['total_sessions']:,}"),
